@@ -24,6 +24,38 @@
 .chat{display:flex;gap:8px;margin-top:12px}.chat input{flex:1;padding:12px;border:2px solid #dce6ef;border-radius:14px;font-size:16px}
 .note{margin-top:10px;background:#eef7ff;border-radius:13px;padding:10px;font-size:13px;color:#52647a}
 .code{direction:ltr;text-align:left;background:#101722;color:#d8f5ff;border-radius:14px;padding:12px;overflow:auto;font-size:12px}
+
+/* تصميم اللوبي الأفقي */
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#17233b}
+.app{position:relative;width:100%;max-width:none;height:100dvh;padding:7px;display:flex;flex-direction:column;overflow:hidden}
+.top{flex:none;margin:0 0 7px;padding:7px 12px;border-radius:16px}
+.logo{font-size:21px}
+.scene{flex:1;min-height:0;height:auto;width:100%;border-radius:20px}
+.char{width:min(35vw,270px);height:min(35vw,270px);max-height:70%;bottom:5%}
+.side-menu{left:10px;top:50%;transform:translateY(-50%);gap:7px}
+.side-menu button{width:112px;padding:9px 5px;font-size:15px}
+.lobby-shop,.lobby-games{pointer-events:auto;cursor:pointer;text-align:center;font-weight:900;border:2px solid #ffffff88}
+.lobby-shop{right:10px;top:10px;width:180px;padding:10px}
+.lobby-games{right:10px;bottom:10px;width:220px;padding:10px}
+.bubble{font-size:16px;max-width:45%;left:135px;right:auto}
+#lobbyPanel{display:none}
+#contentPanel{display:none;position:absolute;z-index:5;left:125px;right:8px;bottom:8px;max-height:48%;overflow:auto;margin:0;padding:10px;border:2px solid #8bd1ff;background:#ffffffef}
+#contentPanel .tabs{gap:5px}
+#contentPanel .tabs button{padding:8px;font-size:13px}
+#content{font-size:14px}
+#content .grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}
+#content .card{padding:8px}
+#content .emoji{font-size:30px}
+@media(max-height:420px){
+ .top{padding:4px 9px}
+ .logo{font-size:17px}
+ .coins{padding:5px 8px;font-size:13px}
+ .side-menu button{padding:6px 4px;font-size:13px}
+ .lobby-shop,.lobby-games{font-size:12px;padding:6px}
+ #contentPanel{max-height:43%}
+}
+
 </style></head>
 <body><div id="loading" style="position:fixed;inset:0;background:#fff8d6;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;z-index:9">🦁 جاري تحميل ببو الأسد...</div><div class="app">
 <div class="top"><div class="logo">🦁 ببو الأسد</div><div class="coins">🪙 <span id="coins">250</span> كوينز | 🏆 <span id="score">0</span> نقاط</div><select id="lang" onchange="changeLang()"><option>العربية</option><option>English</option><option>Deutsch</option></select></div>
@@ -39,12 +71,12 @@
 <button onclick="tab('settings',this)">⭐ المهام</button>
 <button onclick="tab('more',this)">🐾 المزيد</button>
 </div>
-<div class="lobby-shop">🛒 المتجر<br>🍖 لحم 50 🐟 سمك 70 🦴 عظمة 90</div>
-<div class="lobby-games">🎮 الألعاب<br>🧩 ألغاز ببو | 🦁 قفز الأسد | 🐾 ذاكرة ببو</div>
+<div class="lobby-shop" onclick="tab('shop',this)">🛒 المتجر<br>اضغط لفتح المتجر</div>
+<div class="lobby-games" onclick="tab('games',this)">🎮 الألعاب<br>اضغط لعرض الألعاب</div>
 </div>
 <div id="bubble" class="bubble"></div>
 <img id="char" onclick="petBbo()" class="char" src="assets/bbo_alasad_original.jpg" alt="ببو الأسد"><div id="food" class="food"></div></div>
-<div class="panel"><div class="tabs">
+<div class="panel" id="contentPanel"><div class="tabs">
 <button class="active" onclick="tab('home',this)">🏠 الرئيسية</button>
 <button onclick="tab('shop',this)">🛒 المتجر</button><button onclick="tab('games',this)">🎮 الألعاب</button>
 <button onclick="tab('chat',this)">💬 ببو الأسد</button><button onclick="tab('settings',this)">⚙️ الإعدادات</button><button onclick="tab('code',this)">🛠️ CodeAssist</button>
@@ -81,7 +113,9 @@ function addScore(n){score+=n; if(n>=1000) coins+=400; else if(n>=500) coins+=25
 function petBbo(){show("أحب اللعب معك! 🦁"); document.getElementById("char").style.transform="translateX(-50%) scale(1.05)"; setTimeout(()=>document.getElementById("char").style.transform="translateX(-50%)",250)}
 function win(){coins+=25;save();show("برافو! ربحت كوينز داخل اللعبة!");}
 function tab(t,btn){
- document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ document.getElementById("contentPanel").style.display=btn?"block":"none";
  let c=document.getElementById("content");
  if(t==="home")c.innerHTML='<h2>🏠 ببو الأسد</h2><p>أهلاً في عالم ببو الأسد! 🦁</p><div class="note">ببو الأسد لا يسمن من الأكل. الكوينز والأطعمة افتراضية داخل اللعبة فقط.</div>';
  if(t==="shop")c.innerHTML='<h2>🛒 متجر ببو الأسد</h2><p>مشترياتي: '+(inventory.map(x=>x.icon).join(" ")||"لا يوجد")+'</p><div class="grid">'+foods.map((f,i)=>`<div class="card"><div class="emoji">${f[0]}</div><b>${f[1]}</b><div>${f[2]} 🪙</div><button onclick="buy(${i})">شراء وإطعام ببو</button></div>`).join("")+'</div>';
@@ -91,6 +125,14 @@ function tab(t,btn){
  if(t==="settings")c.innerHTML='<h2>⚙️ الإعدادات</h2><p>تم تجهيز الإعدادات الأساسية للعبة: اللغة، الصوت، وحفظ التقدم.</p><button onclick="localStorage.clear();location.reload()">إعادة ضبط التقدم</button>';
  if(t==="code")c.innerHTML='<h2>⚙️ دعم CodeAssist</h2><p>المشروع مبني كـ HTML/CSS/JavaScript، لذلك يمكن فتحه أو نسخه داخل بيئة CodeAssist التي تدعم مشاريع الويب.</p><div class="code">index.html<br>assets/bbo_alasad_original.jpg<br>assets/bbo_voice.m4a<br>assets/bbo_game_ui.png</div><div class="note">مهم: مفتاح API للذكاء الاصطناعي أو محرك الصوت لا يوضع داخل التطبيق؛ يوضع في خادم آمن.</div>';
 }
+
+function changeLang(){
+ const lang=document.getElementById("lang").value;
+ document.documentElement.lang=lang==="العربية"?"ar":lang==="English"?"en":"de";
+ document.documentElement.dir=lang==="العربية"?"rtl":"ltr";
+ show(lang==="العربية"?"تم اختيار اللغة العربية":lang==="English"?"English selected":"Deutsch ausgewählt");
+}
+
 function localReply(t){
  if(/اكل|أكل|طعام|جوع/.test(t))return"أنا جوعان شوي! 🦁";
  if(/لعب|نلعب/.test(t))return"يلا نلعب! 🎮";
@@ -100,5 +142,5 @@ function localReply(t){
 }
 function send(){let x=document.getElementById("msg"),t=x.value.trim();if(!t)return;x.value="";show(localReply(t))}
 function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return show("التحدث الصوتي غير مدعوم بهذا المتصفح.");let r=new R();r.lang="ar-SA";r.onresult=e=>show(localReply(e.results[0][0].transcript));r.start()}
-tab("home",document.querySelector(".tabs button"));
+tab("home",null);
 </script></body></html>
