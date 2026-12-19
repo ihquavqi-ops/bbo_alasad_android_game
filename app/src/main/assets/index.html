@@ -75,7 +75,7 @@ body{background:#17233b}
 <div class="lobby-games" onclick="tab('games',this)">🎮 الألعاب<br>اضغط لعرض الألعاب</div>
 </div>
 <div id="bubble" class="bubble"></div>
-<img id="char" onclick="petBbo()" class="char" src="assets/bbo_alasad_original.jpg" alt="ببو الأسد"><div id="food" class="food"></div></div>
+<div id="food" class="food"></div></div>
 <div class="panel" id="contentPanel"><div class="tabs">
 <button class="active" onclick="tab('home',this)">🏠 الرئيسية</button>
 <button onclick="tab('shop',this)">🛒 المتجر</button><button onclick="tab('games',this)">🎮 الألعاب</button>
@@ -110,7 +110,7 @@ document.getElementById("food").onclick=()=>{
 };
 function save(){localStorage.setItem("bboCoins",coins);localStorage.setItem("bboScore",score);localStorage.setItem("bboInventory",JSON.stringify(inventory));document.getElementById("coins").textContent=coins;document.getElementById("score").textContent=score}
 function addScore(n){score+=n; if(n>=1000) coins+=400; else if(n>=500) coins+=250; else coins+=25; save(); show("ربحت نقاط وكوينز! 🦁")}
-function petBbo(){show("أحب اللعب معك! 🦁"); document.getElementById("char").style.transform="translateX(-50%) scale(1.05)"; setTimeout(()=>document.getElementById("char").style.transform="translateX(-50%)",250)}
+function petBbo(){show("أحب اللعب معك! 🦁")}
 function win(){coins+=25;save();show("برافو! ربحت كوينز داخل اللعبة!");}
 function tab(t,btn){
  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
