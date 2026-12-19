@@ -119,11 +119,91 @@ function tab(t,btn){
  let c=document.getElementById("content");
  if(t==="home")c.innerHTML='<h2>🏠 ببو الأسد</h2><p>أهلاً في عالم ببو الأسد! 🦁</p><div class="note">ببو الأسد لا يسمن من الأكل. الكوينز والأطعمة افتراضية داخل اللعبة فقط.</div>';
  if(t==="shop")c.innerHTML='<h2>🛒 متجر ببو الأسد</h2><p>مشترياتي: '+(inventory.map(x=>x.icon).join(" ")||"لا يوجد")+'</p><div class="grid">'+foods.map((f,i)=>`<div class="card"><div class="emoji">${f[0]}</div><b>${f[1]}</b><div>${f[2]} 🪙</div><button onclick="buy(${i})">شراء وإطعام ببو</button></div>`).join("")+'</div>';
- if(t==="games")c.innerHTML='<h2>🎮 ألعاب</h2><div class="grid"><div class="card"><div class="emoji">🎯</div><b>تحدي الهدف</b><button onclick="addScore(1000)">العب واربح 🪙</button></div><div class="card"><div class="emoji">🧩</div><b>لغز</b><button onclick="addScore(1000)">العب واربح 🪙</button></div><div class="card"><div class="emoji">⚽</div><b>تحدي الكرة</b><button onclick="addScore(1000)">العب واربح 🪙</button></div></div><div class="note">الكوينز داخل اللعبة فقط وليست أموالاً حقيقية.</div>';
+ if(t==="games")showGames();
  if(t==="chat")c.innerHTML='<h2>💬 تحدث مع ببو الأسد</h2><div class="chat"><input id="msg" placeholder="اكتب لببو الأسد..."><button onclick="send()">إرسال</button><button onclick="listen()">🎙️ صوت</button></div><div class="note">مكان الربط بمحرك الذكاء الاصطناعي: اللاعب يكتب أو يتكلم، الخادم يولّد رد ببو، ثم محرك TTS يحوله لصوت الشخصية.</div>';
  if(t==="more")c.innerHTML='<h2>🐾 المزيد</h2><p>قائمة المزيد تعمل الآن.</p>';
  if(t==="settings")c.innerHTML='<h2>⚙️ الإعدادات</h2><p>تم تجهيز الإعدادات الأساسية للعبة: اللغة، الصوت، وحفظ التقدم.</p><button onclick="localStorage.clear();location.reload()">إعادة ضبط التقدم</button>';
  if(t==="code")c.innerHTML='<h2>⚙️ دعم CodeAssist</h2><p>المشروع مبني كـ HTML/CSS/JavaScript، لذلك يمكن فتحه أو نسخه داخل بيئة CodeAssist التي تدعم مشاريع الويب.</p><div class="code">index.html<br>assets/bbo_alasad_original.jpg<br>assets/bbo_voice.m4a<br>assets/bbo_game_ui.png</div><div class="note">مهم: مفتاح API للذكاء الاصطناعي أو محرك الصوت لا يوضع داخل التطبيق؛ يوضع في خادم آمن.</div>';
+}
+
+
+let targetHits=0, ballShots=0, ballGoals=0;
+
+function showGames(){
+ document.getElementById("content").innerHTML=
+ '<h2>🎮 ألعاب ببو الأسد</h2>'+
+ '<div class="grid">'+
+ '<div class="card"><div class="emoji">🎯</div><b>تحدي الهدف</b><button onclick="startTargetGame()">ابدأ اللعب</button></div>'+
+ '<div class="card"><div class="emoji">🧩</div><b>اللغز</b><button onclick="startRiddle()">ابدأ اللعب</button></div>'+
+ '<div class="card"><div class="emoji">⚽</div><b>تحدي الكرة</b><button onclick="startBallGame()">ابدأ اللعب</button></div>'+
+ '</div><div class="note">أكمل اللعبة لتحصل على مكافأتك!</div>';
+}
+
+function startTargetGame(){
+ targetHits=0;
+ document.getElementById("content").innerHTML=
+ '<h2>🎯 تحدي الهدف</h2><p>اضغط على الهدف 5 مرات!</p>'+
+ '<h3 id="targetCount">0 من 5</h3>'+
+ '<button style="font-size:35px" onclick="hitTarget()">🎯</button>'+
+ '<p><button onclick="showGames()">رجوع للألعاب</button></p>';
+}
+
+function hitTarget(){
+ targetHits++;
+ let count=document.getElementById("targetCount");
+ if(count)count.textContent=targetHits+" من 5";
+ if(targetHits>=5)finishMiniGame("أصبت الهدف 5 مرات! 🎯");
+}
+
+function startRiddle(){
+ document.getElementById("content").innerHTML=
+ '<h2>🧩 لغز ببو الأسد</h2>'+
+ '<p>ما الشيء الذي له أسنان ولا يعض؟</p>'+
+ '<div class="grid">'+
+ '<div class="card"><button onclick="answerRiddle(false)">الأسد</button></div>'+
+ '<div class="card"><button onclick="answerRiddle(true)">المشط</button></div>'+
+ '<div class="card"><button onclick="answerRiddle(false)">الكرة</button></div>'+
+ '</div><p><button onclick="showGames()">رجوع للألعاب</button></p>';
+}
+
+function answerRiddle(correct){
+ if(correct)finishMiniGame("إجابة صحيحة! أحسنت بحل اللغز 🧩");
+ else show("مو هي الإجابة، جرّب مرة تانية!");
+}
+
+function startBallGame(){
+ ballShots=0;
+ ballGoals=0;
+ document.getElementById("content").innerHTML=
+ '<h2>⚽ تحدي الكرة</h2>'+
+ '<p>عندك 3 تسديدات. حاول تسجّل هدفين على الأقل!</p>'+
+ '<h3 id="ballCount">التسديدات: 0 من 3 | الأهداف: 0</h3>'+
+ '<button style="font-size:30px" onclick="kickBall()">⚽ سدّد الكرة</button>'+
+ '<p id="ballMessage">يلا جرّب حظك!</p>'+
+ '<p><button onclick="showGames()">رجوع للألعاب</button></p>';
+}
+
+function kickBall(){
+ if(ballShots>=3)return;
+ ballShots++;
+ let goal=Math.random()<0.6;
+ if(goal)ballGoals++;
+ let count=document.getElementById("ballCount");
+ let message=document.getElementById("ballMessage");
+ if(count)count.textContent="التسديدات: "+ballShots+" من 3 | الأهداف: "+ballGoals;
+ if(message)message.textContent=goal?"⚽ هدف!":"صدّ الحارس الكرة!";
+ if(ballShots===3){
+  if(ballGoals>=2)finishMiniGame("فزت بتحدي الكرة! ⚽");
+  else if(message)message.textContent="انتهت المحاولات! حاول مرة ثانية.";
+ }
+}
+
+function finishMiniGame(message){
+ addScore(100);
+ document.getElementById("content").innerHTML=
+ '<h2>🏆 فزت!</h2><p>'+message+'</p>'+
+ '<p>حصلت على 100 نقطة و25 كوينز!</p>'+
+ '<button onclick="showGames()">العودة للألعاب</button>';
 }
 
 function changeLang(){
