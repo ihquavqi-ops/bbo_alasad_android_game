@@ -171,31 +171,108 @@ function answerRiddle(correct){
  else show("مو هي الإجابة، جرّب مرة تانية!");
 }
 
+
+let draggingBall=false, dragStartX=0, dragStartY=0;
+
 function startBallGame(){
  ballShots=0;
  ballGoals=0;
  document.getElementById("content").innerHTML=
  '<h2>⚽ تحدي الكرة</h2>'+
- '<p>عندك 3 تسديدات. حاول تسجّل هدفين على الأقل!</p>'+
+ '<p>اسحب الكرة بإصبعك باتجاه المرمى!</p>'+
  '<h3 id="ballCount">التسديدات: 0 من 3 | الأهداف: 0</h3>'+
- '<button style="font-size:30px" onclick="kickBall()">⚽ سدّد الكرة</button>'+
- '<p id="ballMessage">يلا جرّب حظك!</p>'+
- '<p><button onclick="showGames()">رجوع للألعاب</button></p>';
+ '<div id="shotField" style="position:relative;height:250px;max-width:500px;margin:auto;border:4px solid #398b45;border-radius:15px;overflow:hidden;background:linear-gradient(#bce9ff 0%,#d9f4b0 65%,#65b95b 100%);touch-action:none">'+
+ '<div style="position:absolute;top:5px;left:30%;width:40%;height:65px;border:6px solid white;border-bottom:0;border-radius:8px 8px 0 0;background:#ffffff55;text-align:center;font-size:30px">🥅</div>'+
+ '<div id="goalKeeper" style="position:absolute;top:25px;left:45%;font-size:35px">🧤</div>'+
+ '<div id="dragBall" onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="endDrag(event)" onpointercancel="endDrag(event)" style="position:absolute;left:calc(50% - 25px);bottom:12px;width:50px;height:50px;border-radius:50%;font-size:43px;line-height:50px;text-align:center;touch-action:none;user-select:none;cursor:grab">⚽</div>'+
+ '</div>'+
+ '<p id="ballMessage">اسحب الكرة للأعلى لتسدد!</p>'+
+ '<p><button onclick="startBallGame()">إعادة اللعب</button> <button onclick="showGames()">رجوع للألعاب</button></p>';
 }
 
-function kickBall(){
- if(ballShots>=3)return;
- ballShots++;
- let goal=Math.random()<0.6;
- if(goal)ballGoals++;
- let count=document.getElementById("ballCount");
- let message=document.getElementById("ballMessage");
- if(count)count.textContent="التسديدات: "+ballShots+" من 3 | الأهداف: "+ballGoals;
- if(message)message.textContent=goal?"⚽ هدف!":"صدّ الحارس الكرة!";
- if(ballShots===3){
-  if(ballGoals>=2)finishMiniGame("فزت بتحدي الكرة! ⚽");
-  else if(message)message.textContent="انتهت المحاولات! حاول مرة ثانية.";
+function startDrag(e){
+ if(ballShots>=3 || draggingBall)return;
+ e.preventDefault();
+ draggingBall=true;
+ const field=document.getElementById("shotField").getBoundingClientRect();
+ const ball=document.getElementById("dragBall");
+ const rect=ball.getBoundingClientRect();
+ dragStartX=rect.left+rect.width/2-field.left;
+ dragStartY=rect.top+rect.height/2-field.top;
+ ball.setPointerCapture(e.pointerId);
+ ball.style.bottom="auto";
+ ball.style.left=(dragStartX-25)+"px";
+ ball.style.top=(dragStartY-25)+"px";
+}
+
+function moveDrag(e){
+ if(!draggingBall)return;
+ e.preventDefault();
+ const field=document.getElementById("shotField").getBoundingClientRect();
+ const ball=document.getElementById("dragBall");
+ const x=Math.max(25,Math.min(field.width-25,e.clientX-field.left));
+ const y=Math.max(25,Math.min(field.height-25,e.clientY-field.top));
+ ball.style.left=(x-25)+"px";
+ ball.style.top=(y-25)+"px";
+}
+
+function endDrag(e){
+ if(!draggingBall)return;
+ draggingBall=false;
+ const field=document.getElementById("shotField").getBoundingClientRect();
+ const ball=document.getElementById("dragBall");
+ const x=e.clientX-field.left;
+ const y=e.clientY-field.top;
+ const dx=x-dragStartX;
+ const dy=y-dragStartY;
+
+ if(dy>-45){
+  document.getElementById("ballMessage").textContent="اسحب الكرة باتجاه المرمى!";
+  ball.style.left=(dragStartX-25)+"px";
+  ball.style.top=(dragStartY-25)+"px";
+  return;
  }
+
+ ballShots++;
+ const aimedCenter=x/field.width>0.3 && x/field.width<0.7;
+ const goal=aimedCenter && Math.random()>0.35;
+ const keeper=document.getElementById("goalKeeper");
+
+ ball.style.transition="left .35s,top .35s";
+ ball.style.left=(Math.max(25,Math.min(field.width-25,x))-25)+"px";
+ ball.style.top="12px";
+
+ if(goal){
+  ballGoals++;
+  document.getElementById("ballMessage").textContent="⚽ هدف رائع!";
+  keeper.textContent="😮";
+ }else{
+  document.getElementById("ballMessage").textContent="🧤 الحارس صدّ الكرة!";
+  keeper.textContent="🧤";
+ }
+
+ document.getElementById("ballCount").textContent=
+ "التسديدات: "+ballShots+" من 3 | الأهداف: "+ballGoals;
+
+ if(ballShots===3){
+  if(ballGoals>=2){
+   setTimeout(()=>finishMiniGame("فزت بتحدي الكرة! ⚽"),500);
+  }else{
+   document.getElementById("ballMessage").textContent=
+   "انتهت المحاولات! سجّلت "+ballGoals+" من 3. جرّب مرة ثانية!";
+  }
+  return;
+ }
+
+ setTimeout(()=>{
+  const b=document.getElementById("dragBall");
+  if(b){
+   b.style.transition="none";
+   b.style.left="calc(50% - 25px)";
+   b.style.top="auto";
+   b.style.bottom="12px";
+  }
+ },650);
 }
 
 function finishMiniGame(message){
