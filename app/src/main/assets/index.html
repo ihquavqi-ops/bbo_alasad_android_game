@@ -327,6 +327,7 @@ function send(){
  const reply=localReply(t);
  show(reply);
  if(/نيمني|نعسان|نوم|نام/.test(t))playBboVoice("bbo_phrase_sleep.m4a");
+ if(/طعميني|جوعان|جوع|أكل|اكل|طعام/.test(t))playBboVoice("bbo_phrase_hungry.m4a");
 }
 function listen(){
  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -338,6 +339,8 @@ function listen(){
   show(localReply(t));
   if(/نام|نوم|تنام|تنامي|بدك تنام|عايز تنام|نعسان|نيمني/.test(t))
    playBboVoice("bbo_phrase_sleep.m4a");
+  if(/طعميني|جوعان|جوع|أكل|اكل|طعام/.test(t))
+   playBboVoice("bbo_phrase_hungry.m4a");
  };
  r.start();
 }
