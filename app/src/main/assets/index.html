@@ -327,6 +327,18 @@ function send(){
  show(reply);
  if(/نيمني|نعسان|نوم|نام/.test(t))playBboVoice("bbo_phrase_sleep.m4a");
 }
-function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return show("التحدث الصوتي غير مدعوم بهذا المتصفح.");let r=new R();r.lang="ar-SA";r.onresult=e=>show(localReply(e.results[0][0].transcript));r.start()}
+function listen(){
+ let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R)return show("التحدث الصوتي غير مدعوم بهذا المتصفح.");
+ let r=new R();
+ r.lang="ar-SA";
+ r.onresult=e=>{
+  let t=e.results[0][0].transcript;
+  show(localReply(t));
+  if(/نام|نوم|تنام|تنامي|بدك تنام|عايز تنام|نعسان|نيمني/.test(t))
+   playBboVoice("bbo_phrase_sleep.m4a");
+ };
+ r.start();
+}
 tab("home",null);
 </script></body></html>
