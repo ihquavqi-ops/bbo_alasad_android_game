@@ -315,7 +315,18 @@ function localReply(t){
  if(/مرحبا|هلا|أهلا|اهلا/.test(t))return"أهلاً! أنا ببو الأسد! 🦁";
  return"ايااااا! سمعتك! 🦁";
 }
-function send(){let x=document.getElementById("msg"),t=x.value.trim();if(!t)return;x.value="";show(localReply(t))}
+function playBboVoice(file){
+ const audio=new Audio("assets/"+file);
+ audio.play().catch(()=>show("تعذر تشغيل صوت ببو."));
+}
+function send(){
+ let x=document.getElementById("msg"),t=x.value.trim();
+ if(!t)return;
+ x.value="";
+ const reply=localReply(t);
+ show(reply);
+ if(/نيمني|نعسان|نوم|نام/.test(t))playBboVoice("bbo_phrase_sleep.m4a");
+}
 function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return show("التحدث الصوتي غير مدعوم بهذا المتصفح.");let r=new R();r.lang="ar-SA";r.onresult=e=>show(localReply(e.results[0][0].transcript));r.start()}
 tab("home",null);
 </script></body></html>
