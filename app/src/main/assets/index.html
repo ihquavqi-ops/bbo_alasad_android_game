@@ -308,10 +308,11 @@ function changeLang(){
 }
 
 function localReply(t){
- if(/اكل|أكل|طعام|جوع/.test(t))return"أنا جوعان شوي! 🦁";
- if(/لعب|نلعب/.test(t))return"يلا نلعب! 🎮";
+ if(/كرة القدم|كورة|كروي|لعبوني/.test(t))return"أيااااا لعبونيي بدي ألعب كرة القدم";
+ if(/طعميني|جوعان|جوع|أكل|اكل|طعام/.test(t))return"طعميني أنا جوعان، أنت بتاكل أكثر مني بس مالي فجعان";
+ if(/نيمني|نعسان|نوم|نام/.test(t))return"نيمني أنا نعسان";
+ if(/ألغاز|الغاز|لغز/.test(t))return"بدي ألعب لعبة الألغاز";
  if(/مرحبا|هلا|أهلا|اهلا/.test(t))return"أهلاً! أنا ببو الأسد! 🦁";
- if(/شكرا|شكراً/.test(t))return"العفو يا صديقي! 😊";
  return"ايااااا! سمعتك! 🦁";
 }
 function send(){let x=document.getElementById("msg"),t=x.value.trim();if(!t)return;x.value="";show(localReply(t))}
