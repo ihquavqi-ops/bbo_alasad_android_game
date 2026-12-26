@@ -177,49 +177,195 @@ let draggingBall=false, dragStartX=0, dragStartY=0;
 
 
 function startBallGame(){
+ document.getElementById("content").innerHTML=`
+ <h2>⚽ اختر لباس رونالدو</h2>
+ <p>بأي قميص بدك يلعب كريستيانو؟</p>
+ <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap">
+  <button onclick="launchBallGame('real')" style="padding:12px;border-radius:12px">
+   <img src="assets/ronaldo_real_standing.png" style="width:130px;height:170px;object-fit:contain;display:block">
+   ريال مدريد
+  </button>
+  <button onclick="launchBallGame('juve')" style="padding:12px;border-radius:12px">
+   <img src="assets/ronaldo_juve_standing.png" style="width:130px;height:170px;object-fit:contain;display:block">
+   يوفنتوس
+  </button>
+ </div>
+ <p><button onclick="showGames()">رجوع للألعاب</button></p>`;
+}
+
+
+function stopBallMatch(){
+ if(window.ballMoveTimer){
+  clearInterval(window.ballMoveTimer);
+  window.ballMoveTimer=null;
+ }
+ window.ballMoveDirection=0;
+
+ if(window.ballMatchTimer){
+  clearInterval(window.ballMatchTimer);
+  window.ballMatchTimer=null;
+ }
+ window.ballMatchActive=false;
+ window.ballShooting=false;
+}
+
+function launchBallGame(kit){
+ stopBallMatch();
  ballShots=0;
  ballGoals=0;
  window.ballShooting=false;
+ window.ballMatchActive=true;
+ window.ballMatchSeconds=180;
 
  document.getElementById("content").innerHTML=`
  <style>
- #shotField{position:relative;height:270px;max-width:500px;margin:auto;border:4px solid #398b45;border-radius:15px;overflow:hidden;background:linear-gradient(#bce9ff 0%,#d9f4b0 65%,#65b95b 100%);transition:transform .5s;transform-origin:50% 20%}
- .cr7-player{position:absolute;bottom:5px;left:calc(50% - 105px);width:75px;height:115px;z-index:3}
- .cr7-head{position:absolute;top:0;left:24px;width:29px;height:31px;border-radius:50%;background:#c98b62;border:3px solid #28201b}
- .cr7-body{position:absolute;top:31px;left:13px;width:52px;height:49px;background:#d71920;border:3px solid #b20e16;border-radius:9px;text-align:center;color:white;font-weight:bold;font-size:17px;padding-top:7px;box-sizing:border-box}
- .cr7-shorts{position:absolute;top:79px;left:17px;width:45px;height:19px;background:#c51b22;border-radius:4px}
- .cr7-leg{position:absolute;top:94px;width:12px;height:22px;background:#c98b62;border-radius:7px;transform-origin:top center}
- .leg-back{left:23px}
- .leg-front{left:45px}
- .kick .leg-front{transform:rotate(-65deg);transition:transform .2s}
- .cr7-label{position:absolute;top:-20px;left:0;width:85px;text-align:center;font-size:12px;font-weight:bold;color:#222}
- #dragBall{position:absolute;left:calc(50% - 25px);bottom:18px;width:50px;height:50px;font-size:43px;line-height:50px;text-align:center;z-index:4;transition:top .65s,left .65s,bottom .65s}
- #goalKeeper{position:absolute;top:35px;left:45%;font-size:38px;z-index:2}
- #shootBtn{position:absolute;right:10px;bottom:20px;z-index:5;background:#d71920;color:white;border:0;border-radius:12px;padding:12px 15px;font-size:17px;font-weight:bold}
+ #shotField{
+  position:relative;height:350px;max-width:560px;margin:auto;
+  border:4px solid white;border-radius:12px;overflow:hidden;
+  background:repeating-linear-gradient(0deg,#398c38 0px,#398c38 45px,#328033 45px,#328033 90px);
+ }
+ #shotField:before{
+  content:"";position:absolute;inset:8px;border:2px solid #ffffffaa;
+  pointer-events:none;
+ }
+ #centerLine{
+  position:absolute;top:50%;left:8px;right:8px;border-top:2px solid #ffffffaa;
+ }
+ #centerCircle{
+  position:absolute;top:calc(50% - 35px);left:calc(50% - 35px);
+  width:70px;height:70px;border:2px solid #ffffffaa;border-radius:50%;
+ }
+ #goalArea{
+  position:absolute;top:5px;left:25%;width:50%;height:100px;
+  border:5px solid white;border-bottom:0;border-radius:8px 8px 0 0;
+  background:#ffffff22;
+ }
+ #goalKeeper{
+  position:absolute;top:12px;left:calc(50% - 48px);
+  width:96px;height:125px;object-fit:contain;z-index:3;
+  transition:left .25s,top .25s,transform .25s;
+ }
+ #cr7Player{
+  position:absolute;bottom:0;left:calc(50% - 75px);
+  width:150px;height:205px;object-fit:contain;z-index:3;
+  transition:transform .2s;
+ }
+ #cr7Player.kick{transform:translateY(-9px) rotate(-8deg)}
+ #dragBall{
+  position:absolute;left:calc(50% - 22px);bottom:18px;
+  width:44px;height:44px;font-size:38px;line-height:44px;
+  text-align:center;z-index:4;
+ }
+ #shootBtn{
+  position:absolute;left:10px;bottom:15px;z-index:5;
+  background:#d71920;color:white;border:0;border-radius:12px;
+  padding:12px 15px;font-size:17px;font-weight:bold;
+ }
+ #joystick{
+  position:absolute;right:12px;bottom:12px;width:104px;height:104px;
+  border-radius:50%;background:#1118;border:3px solid #ffffffaa;
+  z-index:8;touch-action:none;display:flex;align-items:center;
+  justify-content:center;
+ }
+ #joystickKnob{
+  width:42px;height:42px;border-radius:50%;background:#eee;
+  border:3px solid #555;box-shadow:0 2px 6px #0008;
+  pointer-events:none;
+ }
+ #cr7Player.walk{
+  animation:cr7Walk .22s infinite alternate;
+ }
+ @keyframes cr7Walk{
+  from{transform:translateY(0) rotate(-2deg)}
+  to{transform:translateY(-5px) rotate(2deg)}
+ }
+ #matchClock{
+  display:inline-block;background:#111;color:white;
+  padding:7px 15px;border-radius:8px;font-size:22px;
+ }
  </style>
- <h2>⚽ تحدي الكرة</h2>
- <p>اضغط زر التسديد ليشوت كريستيانو!</p>
- <h3 id="ballCount">التسديدات: 0 من 3 | الأهداف: 0</h3>
+ <h2>⚽ مباراة كرة القدم</h2>
+ <h3 id="matchClock">03:00</h3>
+ <h3 id="ballCount">الأهداف: 0</h3>
  <div id="shotField">
-  <div style="position:absolute;top:5px;left:30%;width:40%;height:65px;border:6px solid white;border-bottom:0;border-radius:8px 8px 0 0;background:#ffffff55;text-align:center;font-size:30px">🥅</div>
-  <div id="goalKeeper">🧤</div>
-  <div class="cr7-player" id="cr7Player">
-   <div class="cr7-label">CRISTIANO 🇵🇹</div>
-   <div class="cr7-head"></div>
-   <div class="cr7-body">7</div>
-   <div class="cr7-shorts"></div>
-   <div class="cr7-leg leg-back"></div>
-   <div class="cr7-leg leg-front"></div>
-  </div>
+  <div id="goalArea"></div>
+  <div id="centerLine"></div>
+  <div id="centerCircle"></div>
+  <img id="goalKeeper" src="assets/courtois_ready.png" alt="Courtois">
+  <img id="cr7Player"
+   src="${kit === 'juve' ? 'assets/ronaldo_juve_standing.png' : 'assets/ronaldo_real_standing.png'}"
+   alt="Cristiano Ronaldo">
   <div id="dragBall">⚽</div>
+  <div id="joystick"><div id="joystickKnob"></div></div>
   <button id="shootBtn" onclick="shootBall()">⚽ تسديد</button>
  </div>
- <p id="ballMessage">كريستيانو جاهز للتسديد!</p>
- <p><button onclick="startBallGame()">إعادة اللعب</button> <button onclick="showGames()">رجوع للألعاب</button></p>`;
+ <p id="ballMessage">المباراة بدأت! سجّل أكبر عدد من الأهداف خلال 3 دقائق.</p>
+ <p><button onclick="startBallGame()">إنهاء والعودة لاختيار اللباس</button>
+ <button onclick="stopBallMatch();showGames()">الخروج للألعاب</button></p>`;
+
+ initBallJoystick();
+
+ window.ballMatchTimer=setInterval(()=>{
+  if(!window.ballMatchActive)return;
+  window.ballMatchSeconds--;
+  const t=window.ballMatchSeconds;
+  const clock=document.getElementById("matchClock");
+  if(clock)clock.textContent=
+   String(Math.floor(t/60)).padStart(2,"0")+":"+
+   String(t%60).padStart(2,"0");
+  if(t<=0)endBallMatch();
+ },1000);
+}
+
+function initBallJoystick(){
+ const field=document.getElementById("shotField");
+ const player=document.getElementById("cr7Player");
+ const base=document.getElementById("joystick");
+ const knob=document.getElementById("joystickKnob");
+ if(!field||!player||!base||!knob)return;
+
+ if(window.ballMoveTimer)clearInterval(window.ballMoveTimer);
+ window.ballMoveDirection=0;
+
+ function updateStick(e){
+  const r=base.getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2);
+  const limit=29;
+  const x=Math.max(-limit,Math.min(limit,dx));
+  knob.style.transform="translateX("+x+"px)";
+  window.ballMoveDirection=Math.abs(x)<5?0:(x>0?1:-1);
+ }
+ base.onpointerdown=e=>{
+  e.preventDefault();
+  base.setPointerCapture(e.pointerId);
+  updateStick(e);
+ };
+ base.onpointermove=e=>{
+  if(base.hasPointerCapture(e.pointerId))updateStick(e);
+ };
+ function releaseStick(){
+  window.ballMoveDirection=0;
+  knob.style.transform="translateX(0)";
+  player.classList.remove("walk");
+ }
+ base.onpointerup=releaseStick;
+ base.onpointercancel=releaseStick;
+ base.onlostpointercapture=releaseStick;
+
+ window.ballMoveTimer=setInterval(()=>{
+  if(!window.ballMatchActive||window.ballShooting)return;
+  const dir=window.ballMoveDirection||0;
+  if(!dir){player.classList.remove("walk");return;}
+  const max=field.clientWidth-player.offsetWidth;
+  const current=player.offsetLeft;
+  const next=Math.max(0,Math.min(max,current+dir*2.5));
+  player.style.left=next+"px";
+  player.classList.add("walk");
+ },30);
 }
 
 function shootBall(){
- if(window.ballShooting || ballShots>=3)return;
+ if(!window.ballMatchActive || window.ballShooting)return;
  window.ballShooting=true;
 
  const field=document.getElementById("shotField");
@@ -228,69 +374,70 @@ function shootBall(){
  const keeper=document.getElementById("goalKeeper");
  const btn=document.getElementById("shootBtn");
  const message=document.getElementById("ballMessage");
+ if(!field||!ball||!player||!keeper||!btn||!message)return;
 
  ballShots++;
- document.getElementById("ballCount").textContent=
- "التسديدات: "+ballShots+" من 3 | الأهداف: "+ballGoals;
  btn.disabled=true;
- message.textContent="الكاميرا تقترب من الحارس...";
-
- field.style.transform="scale(1.25)";
+ message.textContent="كورتوا يستعد للتصدي!";
+ field.style.transform="scale(1.04)";
 
  setTimeout(()=>{
+  if(!window.ballMatchActive)return;
   field.style.transform="scale(1)";
-  message.textContent="كريستيانو يستعد للتسديد!";
+  player.classList.add("kick");
+  message.textContent="كريستيانو يسدددد!";
+
+  const goal=Math.random()>0.42;
+  const direction=goal?(Math.random()*70-35):(Math.random()*150-75);
+
+  keeper.src=goal?"assets/courtois_ready.png":"assets/courtois_diving.png";
+  ball.style.transition="left .65s ease-out,top .65s ease-in";
+  ball.style.left="calc(50% + "+direction+"px)";
+  ball.style.top="75px";
+  ball.style.bottom="auto";
+
   setTimeout(()=>{
-   player.classList.add("kick");
-   message.textContent="كريستيانو يسدددد!";
+   if(!window.ballMatchActive)return;
+   if(goal){
+    ballGoals++;
+    message.textContent="⚽ غوووول! هدف رائع من كريستيانو!";
+   }else{
+    message.textContent="تصدي رائع من كورتوا!";
+   }
 
-   const goal=Math.random()>0.35;
-   const direction=goal ? (Math.random()*30-15) : (Math.random()*100-50);
-
-   ball.style.transition="left .7s ease-out,top .7s ease-in";
-   ball.style.left="calc(50% + "+direction+"px)";
-   ball.style.top="12px";
-   ball.style.bottom="auto";
+   const count=document.getElementById("ballCount");
+   if(count)count.textContent="الأهداف: "+ballGoals;
+   keeper.src=goal?"assets/courtois_ready.png":"assets/courtois_crouching.png";
+   player.classList.remove("kick");
 
    setTimeout(()=>{
-    if(goal){
-     ballGoals++;
-     keeper.textContent="😮";
-     message.textContent="⚽ هدف رائع من كريستيانو!";
-    }else{
-     keeper.textContent="🧤";
-     message.textContent="الحارس تصدى للتسديدة!";
-    }
+    if(!window.ballMatchActive)return;
+    ball.style.transition="none";
+    ball.style.left="calc(50% - 22px)";
+    ball.style.top="auto";
+    ball.style.bottom="18px";
+    keeper.src="assets/courtois_ready.png";
+    btn.disabled=false;
+    window.ballShooting=false;
+    message.textContent="العب! المباراة مستمرة.";
+   },650);
+  },700);
+ },450);
+}
 
-    document.getElementById("ballCount").textContent=
-    "التسديدات: "+ballShots+" من 3 | الأهداف: "+ballGoals;
-
-    player.classList.remove("kick");
-
-    if(ballShots===3){
-     btn.disabled=true;
-     if(ballGoals>=2){
-      setTimeout(()=>finishMiniGame("فزت بتحدي الكرة! ⚽"),700);
-     }else{
-      message.textContent+=" انتهت المحاولات! سجّلت "+ballGoals+" من 3. جرّب مرة ثانية!";
-      window.ballShooting=false;
-     }
-     return;
-    }
-
-    setTimeout(()=>{
-     ball.style.transition="none";
-     ball.style.left="calc(50% - 25px)";
-     ball.style.top="auto";
-     ball.style.bottom="18px";
-     keeper.textContent="🧤";
-     btn.disabled=false;
-     message.textContent="جاهز للتسديدة التالية!";
-     window.ballShooting=false;
-    },700);
-   },750);
-  },350);
- },650);
+function endBallMatch(){
+ if(!window.ballMatchActive)return;
+ stopBallMatch();
+ if(ballGoals>=2){
+  finishMiniGame("انتهت المباراة! سجلت "+ballGoals+" أهداف.");
+  return;
+ }
+ document.getElementById("content").innerHTML=
+  '<h2>⏱️ انتهت المباراة!</h2>'+
+  '<h3>⚽ أهداف كريستيانو: '+ballGoals+'</h3>'+
+  '<p>انتهت الدقائق الثلاث. حاول مرة ثانية!</p>'+
+  '<button onclick="startBallGame()">إعادة المباراة واختيار اللباس</button> '+
+  '<button onclick="showGames()">العودة للألعاب</button>';
 }
 
 function finishMiniGame(message){
