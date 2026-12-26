@@ -216,6 +216,7 @@ function launchBallGame(kit){
  window.ballShooting=false;
  window.ballMatchActive=true;
  window.ballMatchSeconds=180;
+ window.ballMatchEndAt=Date.now()+180000;
 
  document.getElementById("content").innerHTML=`
  <style>
@@ -307,14 +308,14 @@ function launchBallGame(kit){
 
  window.ballMatchTimer=setInterval(()=>{
   if(!window.ballMatchActive)return;
-  window.ballMatchSeconds--;
-  const t=window.ballMatchSeconds;
+  const t=Math.max(0,Math.ceil((window.ballMatchEndAt-Date.now())/1000));
+  window.ballMatchSeconds=t;
   const clock=document.getElementById("matchClock");
   if(clock)clock.textContent=
    String(Math.floor(t/60)).padStart(2,"0")+":"+
    String(t%60).padStart(2,"0");
   if(t<=0)endBallMatch();
- },1000);
+ },200);
 }
 
 function initBallJoystick(){
