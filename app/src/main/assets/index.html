@@ -200,6 +200,8 @@ function stopBallMatch(){
   window.ballMoveTimer=null;
  }
  window.ballMoveDirection=0;
+ window.ballMoveX=0;
+ window.ballMoveY=0;
 
  if(window.ballMatchTimer){
   clearInterval(window.ballMatchTimer);
@@ -211,6 +213,7 @@ function stopBallMatch(){
 
 function launchBallGame(kit){
  stopBallMatch();
+ window.ballMatchKit=kit;
  ballShots=0;
  ballGoals=0;
  window.ballShooting=false;
@@ -318,24 +321,44 @@ function launchBallGame(kit){
  },200);
 }
 
+function setRonaldoPose(pose){
+ const player=document.getElementById("cr7Player");
+ if(!player)return;
+ const kit=window.ballMatchKit==="juve"?"juve":"real";
+ const src="assets/ronaldo_"+kit+"_"+pose+".png";
+ if(!player.src.endsWith(src))player.src=src;
+}
+
 function initBallJoystick(){
  const field=document.getElementById("shotField");
  const player=document.getElementById("cr7Player");
+ const ball=document.getElementById("dragBall");
  const base=document.getElementById("joystick");
  const knob=document.getElementById("joystickKnob");
- if(!field||!player||!base||!knob)return;
+ if(!field||!player||!ball||!base||!knob)return;
 
  if(window.ballMoveTimer)clearInterval(window.ballMoveTimer);
- window.ballMoveDirection=0;
+ window.ballMoveX=0;
+ window.ballMoveY=0;
+
+ player.style.left=player.offsetLeft+"px";
+ player.style.top=player.offsetTop+"px";
+ player.style.bottom="auto";
 
  function updateStick(e){
   const r=base.getBoundingClientRect();
   const dx=e.clientX-(r.left+r.width/2);
+  const dy=e.clientY-(r.top+r.height/2);
   const limit=29;
-  const x=Math.max(-limit,Math.min(limit,dx));
-  knob.style.transform="translateX("+x+"px)";
-  window.ballMoveDirection=Math.abs(x)<5?0:(x>0?1:-1);
+  let x=Math.max(-limit,Math.min(limit,dx));
+  let y=Math.max(-limit,Math.min(limit,dy));
+  const length=Math.hypot(x,y);
+  if(length>limit){x=x*limit/length;y=y*limit/length;}
+  knob.style.transform="translate("+x+"px,"+y+"px)";
+  window.ballMoveX=Math.abs(x)<5?0:x/limit;
+  window.ballMoveY=Math.abs(y)<5?0:y/limit;
  }
+
  base.onpointerdown=e=>{
   e.preventDefault();
   base.setPointerCapture(e.pointerId);
@@ -345,9 +368,11 @@ function initBallJoystick(){
   if(base.hasPointerCapture(e.pointerId))updateStick(e);
  };
  function releaseStick(){
-  window.ballMoveDirection=0;
-  knob.style.transform="translateX(0)";
+  window.ballMoveX=0;
+  window.ballMoveY=0;
+  knob.style.transform="translate(0,0)";
   player.classList.remove("walk");
+  setRonaldoPose("standing");
  }
  base.onpointerup=releaseStick;
  base.onpointercancel=releaseStick;
@@ -355,20 +380,27 @@ function initBallJoystick(){
 
  window.ballMoveTimer=setInterval(()=>{
   if(!window.ballMatchActive||window.ballShooting)return;
-  const dir=window.ballMoveDirection||0;
-  if(!dir){player.classList.remove("walk");return;}
-  const max=field.clientWidth-player.offsetWidth;
-  const current=player.offsetLeft;
-  const next=Math.max(0,Math.min(max,current+dir*2.5));
-  player.style.left=next+"px";
+  const dx=window.ballMoveX||0;
+  const dy=window.ballMoveY||0;
+  if(!dx&&!dy){player.classList.remove("walk");return;}
+
+  const maxX=field.clientWidth-player.offsetWidth;
+  const maxY=field.clientHeight-player.offsetHeight;
+  const nextX=Math.max(0,Math.min(maxX,player.offsetLeft+dx*3.2));
+  const nextY=Math.max(65,Math.min(maxY,player.offsetTop+dy*3.2));
+
+  player.style.left=nextX+"px";
+  player.style.top=nextY+"px";
   player.classList.add("walk");
+
+  ball.style.left=(nextX+player.offsetWidth/2-22)+"px";
+  ball.style.top=(nextY+player.offsetHeight-42)+"px";
+  ball.style.bottom="auto";
  },30);
 }
 
 function shootBall(){
- if(!window.ballMatchActive || window.ballShooting)return;
- window.ballShooting=true;
-
+ if(!window.ballMatchActive||window.ballShooting)return;
  const field=document.getElementById("shotField");
  const ball=document.getElementById("dragBall");
  const player=document.getElementById("cr7Player");
@@ -377,67 +409,79 @@ function shootBall(){
  const message=document.getElementById("ballMessage");
  if(!field||!ball||!player||!keeper||!btn||!message)return;
 
+ window.ballShooting=true;
  ballShots++;
  btn.disabled=true;
- message.textContent="كورتوا يستعد للتصدي!";
- field.style.transform="scale(1.04)";
+ player.classList.remove("walk");
+ player.classList.add("kick");
+ setRonaldoPose("shooting");
+ message.textContent="كريستيانو يسدددد!";
+
+ const center=player.offsetLeft+player.offsetWidth/2;
+ const left=field.clientWidth*.25;
+ const right=field.clientWidth*.75;
+ const target=Math.max(22,Math.min(field.clientWidth-22,center));
+ const onTarget=center>=left+20&&center<=right-20;
+ const keeperCenter=keeper.offsetLeft+keeper.offsetWidth/2;
+ const saved=onTarget&&Math.abs(target-keeperCenter)<keeper.offsetWidth*.62;
+ const goal=onTarget&&!saved;
+
+ keeper.src=saved?"assets/courtois_diving.png":"assets/courtois_ready.png";
+ if(saved){
+  keeper.style.left=Math.max(left,Math.min(right-keeper.offsetWidth,target-keeper.offsetWidth/2))+"px";
+ }
+ ball.style.transition="left .65s ease-out,top .65s ease-in";
+ ball.style.left=(target-22)+"px";
+ ball.style.top="12px";
+ ball.style.bottom="auto";
 
  setTimeout(()=>{
   if(!window.ballMatchActive)return;
-  field.style.transform="scale(1)";
-  player.classList.add("kick");
-  message.textContent="كريستيانو يسدددد!";
+  if(goal){
+   ballGoals++;
+   message.textContent="⚽ غوووول! كريستيانو يسجل!";
+  }else if(saved){
+   message.textContent="تصدي رائع من كورتوا!";
+  }else{
+   message.textContent="التسديدة خارج المرمى!";
+  }
 
-  const goal=Math.random()>0.42;
-  const direction=goal?(Math.random()*70-35):(Math.random()*150-75);
-
-  keeper.src=goal?"assets/courtois_ready.png":"assets/courtois_diving.png";
-  ball.style.transition="left .65s ease-out,top .65s ease-in";
-  ball.style.left="calc(50% + "+direction+"px)";
-  ball.style.top="75px";
-  ball.style.bottom="auto";
+  const count=document.getElementById("ballCount");
+  if(count)count.textContent="الأهداف: "+ballGoals;
+  keeper.src="assets/courtois_ready.png";
+  keeper.style.left="calc(50% - 48px)";
+  player.classList.remove("kick");
 
   setTimeout(()=>{
    if(!window.ballMatchActive)return;
-   if(goal){
-    ballGoals++;
-    message.textContent="⚽ غوووول! هدف رائع من كريستيانو!";
-   }else{
-    message.textContent="تصدي رائع من كورتوا!";
-   }
-
-   const count=document.getElementById("ballCount");
-   if(count)count.textContent="الأهداف: "+ballGoals;
-   keeper.src=goal?"assets/courtois_ready.png":"assets/courtois_crouching.png";
-   player.classList.remove("kick");
-
-   setTimeout(()=>{
-    if(!window.ballMatchActive)return;
-    ball.style.transition="none";
-    ball.style.left="calc(50% - 22px)";
-    ball.style.top="auto";
-    ball.style.bottom="18px";
-    keeper.src="assets/courtois_ready.png";
-    btn.disabled=false;
-    window.ballShooting=false;
-    message.textContent="العب! المباراة مستمرة.";
-   },650);
-  },700);
- },450);
+   ball.style.transition="none";
+   ball.style.left=(player.offsetLeft+player.offsetWidth/2-22)+"px";
+   ball.style.top=(player.offsetTop+player.offsetHeight-42)+"px";
+   ball.style.bottom="auto";
+   btn.disabled=false;
+   window.ballShooting=false;
+   setRonaldoPose("standing");
+   message.textContent="العب! المباراة مستمرة.";
+  },650);
+ },700);
 }
 
 function endBallMatch(){
  if(!window.ballMatchActive)return;
  stopBallMatch();
- if(ballGoals>=2){
-  finishMiniGame("انتهت المباراة! سجلت "+ballGoals+" أهداف.");
-  return;
- }
+
+ const saves=Math.max(0,ballShots-ballGoals);
+ const kitName=window.ballMatchKit==="juve"?"يوفنتوس":"ريال مدريد";
+
  document.getElementById("content").innerHTML=
-  '<h2>⏱️ انتهت المباراة!</h2>'+
-  '<h3>⚽ أهداف كريستيانو: '+ballGoals+'</h3>'+
-  '<p>انتهت الدقائق الثلاث. حاول مرة ثانية!</p>'+
-  '<button onclick="startBallGame()">إعادة المباراة واختيار اللباس</button> '+
+  '<h2>🏁 انتهت المباراة!</h2>'+
+  '<h3>⚽ النتيجة النهائية</h3>'+
+  '<h2>'+kitName+'</h2>'+
+  '<h1>'+ballGoals+' أهداف</h1>'+
+  '<p>تسديدات رونالدو: '+ballShots+'</p>'+
+  '<p>تصديات كورتوا أو تسديدات لم تدخل: '+saves+'</p>'+
+  '<p>انتهت الدقائق الثلاث.</p>'+
+  '<button onclick="startBallGame()">مباراة جديدة واختيار اللباس</button> '+
   '<button onclick="showGames()">العودة للألعاب</button>';
 }
 
