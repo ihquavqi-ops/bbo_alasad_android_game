@@ -443,6 +443,10 @@ function shootBall(){
    ballGoals++;
    setRonaldoPose("celebrating");
    message.textContent="⚽ غوووول! كريستيانو يسجل!";
+   setTimeout(()=>{
+    if(window.ballMatchActive&&!window.ballShooting)
+     setRonaldoPose("standing");
+   },1500);
   }else if(saved){
    message.textContent="تصدي رائع من كورتوا!";
   }else{
@@ -463,7 +467,7 @@ function shootBall(){
    ball.style.bottom="auto";
    btn.disabled=false;
    window.ballShooting=false;
-   setRonaldoPose("standing");
+   if(!goal)setRonaldoPose("standing");
    message.textContent="العب! المباراة مستمرة.";
   },650);
  },700);
