@@ -439,6 +439,7 @@ function shootBall(){
   if(!window.ballMatchActive)return;
   if(goal){
    ballGoals++;
+   setRonaldoPose("celebrating");
    message.textContent="⚽ غوووول! كريستيانو يسجل!";
   }else if(saved){
    message.textContent="تصدي رائع من كورتوا!";
