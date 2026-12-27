@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
         }
 
         w = new WebView(this);
+        w.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         w.getSettings().setJavaScriptEnabled(true);
         w.getSettings().setDomStorageEnabled(true);
         w.addJavascriptInterface(new Object() {
