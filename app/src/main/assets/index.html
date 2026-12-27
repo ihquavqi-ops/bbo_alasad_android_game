@@ -392,6 +392,8 @@ function initBallJoystick(){
   player.style.left=nextX+"px";
   player.style.top=nextY+"px";
   player.classList.add("walk");
+  const speed=Math.hypot(dx,dy);
+  setRonaldoPose(speed>0.75?"running":"walking");
 
   ball.style.left=(nextX+player.offsetWidth/2-22)+"px";
   ball.style.top=(nextY+player.offsetHeight-42)+"px";
