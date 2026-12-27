@@ -155,9 +155,26 @@ function showGames(){
  '<div class="card"><div class="emoji">🎯</div><b>تحدي الهدف</b><button onclick="startTargetGame()">ابدأ اللعب</button></div>'+
  '<div class="card"><div class="emoji">🧩</div><b>اللغز</b><button onclick="startRiddle()">ابدأ اللعب</button></div>'+
  '<div class="card"><div class="emoji">⚽</div><b>تحدي الكرة</b><button onclick="startBallGame()">ابدأ اللعب</button></div>'+
+ '<div class="card"><div class="emoji">🏟️</div><b>تجربة الملعب 3D</b><button onclick="startFootball3D()">جرّب الملعب</button></div>'+
  '</div><div class="note">أكمل اللعبة لتحصل على مكافأتك!</div>';
 }
 
+function startFootball3D(){
+ const content=document.getElementById("content");
+ if(window.currentFootball3D){
+  window.currentFootball3D.stop();
+  window.currentFootball3D=null;
+ }
+ content.innerHTML='<div style="background:#111;color:white;padding:8px"><h2>🏟️ تجربة الملعب 3D</h2><div id="football3DView" style="width:100%;height:65vh;min-height:300px;overflow:hidden"></div><button onclick="stopFootball3D()">رجوع للألعاب</button></div>';
+ window.currentFootball3D=window.createFootball3D(document.getElementById("football3DView"));
+}
+function stopFootball3D(){
+ if(window.currentFootball3D){
+  window.currentFootball3D.stop();
+  window.currentFootball3D=null;
+ }
+ showGames();
+}
 function startTargetGame(){
  targetHits=0;
  document.getElementById("content").innerHTML=
