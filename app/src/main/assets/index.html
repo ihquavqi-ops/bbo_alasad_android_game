@@ -166,7 +166,17 @@ function startFootball3D(){
   window.currentFootball3D=null;
  }
  content.innerHTML='<div style="background:#111;color:white;padding:8px"><h2>🏟️ تجربة الملعب 3D</h2><div id="football3DView" style="width:100%;height:65vh;min-height:300px;overflow:hidden"></div><button onclick="stopFootball3D()">رجوع للألعاب</button></div>';
- window.currentFootball3D=window.createFootball3D(document.getElementById("football3DView"));
+ const view=document.getElementById("football3DView");
+ try {
+  if(!window.THREE) throw new Error("ملف Three.js لم يتم تحميله");
+  window.currentFootball3D=window.createFootball3D(view);
+  if(!window.currentFootball3D) throw new Error("تعذر إنشاء مشهد 3D");
+ } catch(e) {
+  console.error("Football 3D error:",e);
+  view.textContent="خطأ تشغيل 3D: "+(e && e.message ? e.message : String(e));
+  view.style.color="white";
+  view.style.padding="16px";
+ }
 }
 function stopFootball3D(){
  if(window.currentFootball3D){
