@@ -294,8 +294,17 @@ function launchBallGame(kit){
  #goalKeeper{
   position:absolute;top:12px;left:calc(50% - 48px);
   width:96px;height:125px;object-fit:contain;z-index:3;
-  transition:left .25s,top .25s,transform .25s;
+  transform-origin:50% 80%;
+  transition:left .32s ease,top .32s ease,transform .32s ease;
+  filter:drop-shadow(0 3px 4px #0008);
  }
+ #goalKeeper.dive-high-left{transform:translate(-62px,-30px) rotate(-38deg) scale(1.12)}
+ #goalKeeper.dive-high-right{transform:translate(62px,-30px) rotate(38deg) scale(1.12)}
+ #goalKeeper.dive-mid-left{transform:translate(-58px,12px) rotate(-35deg) scale(1.1)}
+ #goalKeeper.dive-mid-right{transform:translate(58px,12px) rotate(35deg) scale(1.1)}
+ #goalKeeper.dive-low-left{transform:translate(-55px,35px) rotate(-48deg) scale(1.05)}
+ #goalKeeper.dive-low-right{transform:translate(55px,35px) rotate(48deg) scale(1.05)}
+ #goalKeeper.dive-center{transform:translateY(12px) scale(.92)}
  #cr7Player{
   position:absolute;bottom:0;left:calc(50% - 75px);
   width:150px;height:205px;object-fit:contain;z-index:3;
@@ -361,7 +370,7 @@ function launchBallGame(kit){
   <div id="goalArea"></div>
   <div id="centerLine"></div>
   <div id="centerCircle"></div>
-  <img id="goalKeeper" src="assets/courtois_ready.png" alt="Courtois">
+  <img id="goalKeeper" src="assets/courtois_ready_cutout.png" alt="Courtois">
   <img id="cr7Player"
    src="${kit === 'juve' ? 'assets/ronaldo_juve_standing.png' : 'assets/ronaldo_real_standing.png'}"
    alt="Cristiano Ronaldo">
@@ -492,17 +501,36 @@ function shootBall(){
  const right=field.clientWidth*.75;
  const target=Math.max(22,Math.min(field.clientWidth-22,center));
  const onTarget=center>=left+20&&center<=right-20;
- const keeperCenter=keeper.offsetLeft+keeper.offsetWidth/2;
- const saved=onTarget&&Math.abs(target-keeperCenter)<keeper.offsetWidth*.62;
+ const lane=target<field.clientWidth*.42?"left":
+            target>field.clientWidth*.58?"right":"center";
+ const roll=Math.random();
+ const height=roll<.34?"high":roll<.67?"mid":"low";
+ const targetY=height==="high"?10:height==="mid"?48:82;
+ const lanes=["left","center","right"];
+ const alternatives=lanes.filter(x=>x!==lane);
+ const read=Math.random()<.58?lane:
+   alternatives[Math.floor(Math.random()*alternatives.length)];
+ const saved=onTarget&&read===lane&&Math.random()<.72;
  const goal=onTarget&&!saved;
 
- keeper.src=saved?"assets/courtois_diving.png":"assets/courtois_ready.png";
- if(saved){
-  keeper.style.left=Math.max(left,Math.min(right-keeper.offsetWidth,target-keeper.offsetWidth/2))+"px";
+ const classes=[
+  "dive-high-left","dive-high-right",
+  "dive-mid-left","dive-mid-right",
+  "dive-low-left","dive-low-right","dive-center"
+ ];
+ keeper.classList.remove(...classes);
+ if(onTarget){
+  keeper.src=height==="low"
+   ?"assets/courtois_crouching_cutout.png"
+   :"assets/courtois_diving_cutout.png";
+  keeper.classList.add(read==="center"?"dive-center":"dive-"+height+"-"+read);
+ }else{
+  keeper.src="assets/courtois_ready_cutout.png";
  }
+
  ball.style.transition="left .65s ease-out,top .65s ease-in";
  ball.style.left=(target-22)+"px";
- ball.style.top="12px";
+ ball.style.top=targetY+"px";
  ball.style.bottom="auto";
 
  setTimeout(()=>{
@@ -523,8 +551,10 @@ function shootBall(){
 
   const count=document.getElementById("ballCount");
   if(count)count.textContent="الأهداف: "+ballGoals;
-  keeper.src="assets/courtois_ready.png";
+  keeper.classList.remove(...classes);
+  keeper.src="assets/courtois_ready_cutout.png";
   keeper.style.left="calc(50% - 48px)";
+  keeper.style.top="12px";
   player.classList.remove("kick");
 
   setTimeout(()=>{
