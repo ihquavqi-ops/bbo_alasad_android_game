@@ -82,15 +82,22 @@ body.ball-match-mode #content{width:100%;height:100%;font-size:14px}
 <div class="lobby-ui">
 <div class="side-menu">
 <button onclick="tab('home',this)">🏠 المنزل</button>
-<button onclick="tab('games',this)">🎮 اللعب</button>
+<button onclick="tab('games',this)">🎮 اللعب</button> <button onclick="tab('league',this)">🏆 دوري ببو الأسد</button>
 <button onclick="tab('shop',this)">🛒 المتجر</button>
 <button onclick="tab('settings',this)">⭐ المهام</button>
 <button onclick="tab('more',this)">🐾 المزيد</button>
 <button onclick="tab('chat',this)">💬 الدردشة</button>
 </div>
 <div class="lobby-shop" onclick="tab('shop',this)">🛒 المتجر<br>اضغط لفتح المتجر</div>
-<div class="lobby-games" onclick="tab('games',this)">🎮 الألعاب<br>اضغط لعرض الألعاب</div>
-</div>
+<div class="lobby-games">
+<div class="mini-games">
+<button onclick="tab('games',this)">🧩<small>تركيب الصور</small></button>
+<button onclick="tab('games',this)">🦁<small>قفز ببو</small></button>
+<button onclick="tab('games',this)">🧠<small>ذاكرة ببو</small></button>
+<button onclick="tab('games',this)">🏎️<small>سباق السيارات</small></button>
+<button onclick="startBallGame()">⚽<small>تحدي الكرة</small></button>
+<button onclick="startFootball3D()">🏟️<small>الملعب 3D</small></button>
+</div></div>
 <div id="bubble" class="bubble"></div>
 <div id="food" class="food"></div></div>
 <div class="panel" id="contentPanel"><div class="tabs">
@@ -138,7 +145,7 @@ function tab(t,btn){
  let c=document.getElementById("content");
  if(t==="home")c.innerHTML='<h2>🏠 ببو الأسد</h2><p>أهلاً في عالم ببو الأسد! 🦁</p><div class="note">ببو الأسد لا يسمن من الأكل. الكوينز والأطعمة افتراضية داخل اللعبة فقط.</div>';
  if(t==="shop")c.innerHTML='<h2>🛒 متجر ببو الأسد</h2><p>مشترياتي: '+(inventory.map(x=>x.icon).join(" ")||"لا يوجد")+'</p><div class="grid">'+foods.map((f,i)=>`<div class="card"><div class="emoji">${f[0]}</div><b>${f[1]}</b><div>${f[2]} 🪙</div><button onclick="buy(${i})">شراء وإطعام ببو</button></div>`).join("")+'</div>';
- if(t==="games")showGames();
+ if(t==="games")showGames(); if(t==="league")showLeagueHome();
  if(t==="chat")c.innerHTML='<h2>💬 تحدث مع ببو الأسد</h2><div class="chat"><input id="msg" placeholder="اكتب لببو الأسد..."><button onclick="send()">إرسال</button><button onclick="listen()">🎙️ صوت</button></div><div class="note">مكان الربط بمحرك الذكاء الاصطناعي: اللاعب يكتب أو يتكلم، الخادم يولّد رد ببو، ثم محرك TTS يحوله لصوت الشخصية.</div>';
  if(t==="more")c.innerHTML='<h2>🐾 المزيد</h2><p>قائمة المزيد تعمل الآن.</p>';
  if(t==="settings")c.innerHTML='<h2>⚙️ الإعدادات</h2><p>تم تجهيز الإعدادات الأساسية للعبة: اللغة، الصوت، وحفظ التقدم.</p><button onclick="localStorage.clear();location.reload()">إعادة ضبط التقدم</button>';
@@ -146,6 +153,52 @@ function tab(t,btn){
 }
 
 
+function showLeagueHome(){
+ const c=document.getElementById("content");
+ c.innerHTML='<h2>🏆 دوري ببو الأسد</h2><p>بطولة الأندية الكبرى! اختر فريقك، نافس الفرق، وارفع الكأس في النهائي.</p><div class="card"><div class="emoji">🏟️</div><b>رحلتك نحو اللقب تبدأ من هنا</b><p>اختر فريقك لتبدأ مشوار البطولة.</p><button onclick="showLeagueTeams()">اختيار فريقي</button></div>';
+}
+const leagueTeams=[
+ ["Real Madrid","ريال مدريد","⚪"],
+ ["Barcelona","برشلونة","🔵🔴"],
+ ["Bayern Munich","بايرن ميونخ","🔴"],
+ ["Manchester City","مانشستر سيتي","🩵"],
+ ["Liverpool","ليفربول","🔴"],
+ ["Arsenal","أرسنال","🔴⚪"],
+ ["Paris Saint-Germain","باريس سان جيرمان","🔵"],
+ ["Juventus","يوفنتوس","⚫⚪"]
+];
+function showLeagueTeams(){
+ const c=document.getElementById("content");
+ c.innerHTML='<h2>⚽ اختر فريقك</h2><p>اختار النادي اللي بدك تلعب فيه بالدوري.</p><div class="grid">'+
+ leagueTeams.map(t=>'<div class="card"><div class="emoji">'+t[2]+'</div><b>'+t[1]+'</b><button onclick="showLeagueTeam(\''+t[0]+'\')">عرض الفريق</button></div>').join("")+
+ '</div><button onclick="showLeagueHome()">رجوع</button>';
+}
+window.leagueBboStarting=window.leagueBboStarting||false;
+window.leagueBboMatch= function(){
+ window.leagueBboMatchOnly=true;
+ const e=document.getElementById("leagueBboStatus");
+ if(e)e.textContent="ببو مشارك بهالمباراة بدل رونالدو فقط.";
+};
+window.leagueBboSetStarter=function(){
+ window.leagueBboStarting=true;
+ window.leagueBboMatchOnly=false;
+ const e=document.getElementById("leagueBboStatus");
+ if(e)e.textContent="ببو الأسد أساسي ورونالدو على دكة الاحتياط.";
+};
+window.leagueRonaldoStarter=function(){
+ window.leagueBboStarting=false;
+ window.leagueBboMatchOnly=false;
+ const e=document.getElementById("leagueBboStatus");
+ if(e)e.textContent="رونالدو أساسي وببو الأسد احتياطي.";
+};
+function showLeagueTeam(team){
+ const c=document.getElementById("content");
+ const selected=leagueTeams.find(t=>t[0]===team);
+ if(!selected)return;
+ c.innerHTML='<h2>'+selected[2]+' '+selected[1]+'</h2><p>تشكيلة الفريق الأساسية والاحتياطية رح تظهر هون.</p>'+
+ (team==="Real Madrid"?'<div class="card"><b>تشكيلة ريال مدريد</b><p id="leagueBboStatus">'+(window.leagueBboStarting?'ببو الأسد أساسي ورونالدو احتياطي':'رونالدو أساسي وببو الأسد احتياطي')+'</p><button onclick="leagueBboMatch()">🦁 إشراك ببو الأسد بهالمباراة</button><button onclick="leagueBboSetStarter()">⭐ إبقاء ببو أساسي</button><button onclick="leagueRonaldoStarter()">⚽ إعادة رونالدو أساسي</button></div>':'<div class="card"><b>تشكيلة النادي</b><p>رح نضيف اللاعبين ومراكزهم حسب قائمة الفريق.</p></div>')+
+ '<button onclick="showLeagueTeams()">رجوع للفرق</button>';
+}
 let targetHits=0, ballShots=0, ballGoals=0;
 
 function showGames(){
@@ -360,7 +413,33 @@ function launchBallGame(kit){
  #content>p:last-child button{
   padding:7px 9px;font-size:11px;border-radius:8px;
  }
- </style>
+
+/* بطاقات الألعاب داخل اللوبي */
+.lobby-games{
+right:10px;bottom:10px;width:260px;padding:7px;
+background:#1268d9dd;border-radius:16px;z-index:4;
+}
+.mini-games{
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+gap:5px;
+}
+.mini-games button{
+min-width:0;padding:6px 2px;border-radius:9px;
+background:#fff;font-size:19px;display:flex;
+flex-direction:column;align-items:center;gap:3px;
+}
+.mini-games small{
+font-size:9px;line-height:1.2;font-weight:900;
+}
+.mini-games button:nth-child(5),
+.mini-games button:nth-child(6){grid-column:span 2}
+@media(max-height:420px){
+.lobby-games{width:230px;padding:5px}
+.mini-games{gap:3px}
+.mini-games button{padding:4px 1px}
+.mini-games small{font-size:8px}
+}
+</style>
 
 
 
